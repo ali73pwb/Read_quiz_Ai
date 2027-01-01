@@ -150,7 +150,7 @@ export function ResultsView({
               <button
                 type="button"
                 onClick={() => onRetryMissed(missedQuestions)}
-                className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg bg-[var(--color-cobalt)] px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[var(--color-cobalt-hover)]"
+                className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg bg-[var(--color-cobalt-solid)] px-4 py-2.5 text-sm font-semibold text-[var(--color-cobalt-solid-text)] transition-colors hover:bg-[var(--color-cobalt-solid-hover)]"
               >
                 <RotateCcw className="h-4 w-4" aria-hidden="true" />
                 <span>{t.retryMissed(missedQuestions.length)}</span>

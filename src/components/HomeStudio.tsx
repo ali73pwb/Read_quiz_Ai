@@ -189,7 +189,7 @@ export function HomeStudio({
           className="mb-7 flex items-start justify-between gap-4 rounded-xl border border-[var(--color-correct)]/35 bg-[var(--color-correct-tint)] px-4 py-3.5 text-[var(--color-correct)] sm:px-5"
         >
           <div className="flex items-start gap-3">
-            <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[var(--color-correct)] text-white">
+            <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[var(--color-correct-solid)] text-white">
               <Check className="h-3.5 w-3.5" aria-hidden="true" />
             </span>
             <div>
@@ -370,7 +370,7 @@ export function HomeStudio({
                     }}
                     placeholder={t.textAreaPlaceholder}
                     rows={7}
-                    className="w-full resize-y rounded-lg border border-[var(--color-line)] bg-[var(--color-subtle)]/40 p-3 text-sm leading-relaxed text-[var(--color-ink)] placeholder:text-[var(--color-ink-soft)] focus:border-[var(--color-cobalt)] focus:bg-white focus:outline-none"
+                    className="w-full resize-y rounded-lg border border-[var(--color-line)] bg-[var(--color-subtle)]/40 p-3 text-sm leading-relaxed text-[var(--color-ink)] placeholder:text-[var(--color-ink-soft)] focus:border-[var(--color-cobalt)] focus:bg-[var(--color-surface)] focus:outline-none"
                   />
                   <div className="mt-2 flex items-center justify-between text-xs text-[var(--color-ink-soft)]">
                     <span>{t.textMinHint}</span>
@@ -433,7 +433,7 @@ export function HomeStudio({
                     onChange={(e) => onChapterTitleChange(e.target.value)}
                     placeholder={t.chapterTitlePlaceholder}
                     maxLength={140}
-                    className="w-full rounded-lg border border-[var(--color-line)] bg-[var(--color-subtle)]/40 px-3 py-2 text-sm text-[var(--color-ink)] placeholder:text-[var(--color-ink-soft)] focus:border-[var(--color-cobalt)] focus:bg-white focus:outline-none"
+                    className="w-full rounded-lg border border-[var(--color-line)] bg-[var(--color-subtle)]/40 px-3 py-2 text-sm text-[var(--color-ink)] placeholder:text-[var(--color-ink-soft)] focus:border-[var(--color-cobalt)] focus:bg-[var(--color-surface)] focus:outline-none"
                   />
                 </div>
 
@@ -553,8 +553,8 @@ export function HomeStudio({
                 onClick={handleSubmit}
                 className={`mt-7 flex w-full items-center justify-center gap-2 rounded-lg px-5 py-3 text-sm font-semibold transition-colors ${
                   hasReadyInput
-                    ? 'bg-[var(--color-cobalt)] text-white hover:bg-[var(--color-cobalt-hover)]'
-                    : 'bg-[var(--color-ink)] text-white hover:bg-[var(--color-ink)]/90'
+                    ? 'bg-[var(--color-cobalt-solid)] text-[var(--color-cobalt-solid-text)] hover:bg-[var(--color-cobalt-solid-hover)]'
+                    : 'bg-[var(--color-ink-btn)] text-[var(--color-ink-btn-text)] hover:opacity-90'
                 }`}
               >
                 <span>{t.generateBtn}</span>

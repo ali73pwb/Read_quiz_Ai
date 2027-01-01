@@ -398,7 +398,7 @@ export function SafahatiTool({ lang, onSendPdfToQuiz }: SafahatiToolProps) {
           type="button"
           disabled={pages.length === 0 || isSending || isExporting}
           onClick={() => void handleMagicSend()}
-          className="inline-flex shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-lg bg-[var(--color-cobalt)] px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-[var(--color-cobalt-hover)] disabled:cursor-not-allowed disabled:opacity-45"
+          className="inline-flex shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-lg bg-[var(--color-cobalt-solid)] px-5 py-3 text-sm font-semibold text-[var(--color-cobalt-solid-text)] transition-colors hover:bg-[var(--color-cobalt-solid-hover)] disabled:cursor-not-allowed disabled:opacity-45"
         >
           {isSending && <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />}
           <span>{isSending ? t.magicSendingBtn : t.magicSendBtn}</span>
@@ -474,7 +474,7 @@ export function SafahatiTool({ lang, onSendPdfToQuiz }: SafahatiToolProps) {
               <button
                 type="button"
                 onClick={() => imageInputRef.current?.click()}
-                className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg bg-[var(--color-ink)] px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-[var(--color-ink)]/90"
+                className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg bg-[var(--color-ink-btn)] px-4 py-2 text-sm font-medium text-[var(--color-ink-btn-text)] transition-colors hover:opacity-90"
               >
                 <ImagePlus className="h-4 w-4" aria-hidden="true" />
                 <span>{t.addImages}</span>
@@ -520,7 +520,7 @@ export function SafahatiTool({ lang, onSendPdfToQuiz }: SafahatiToolProps) {
                 <button
                   type="button"
                   onClick={() => imageInputRef.current?.click()}
-                  className="inline-flex items-center gap-1.5 rounded-lg bg-[var(--color-ink)] px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-[var(--color-ink)]/90"
+                  className="inline-flex items-center gap-1.5 rounded-lg bg-[var(--color-ink-btn)] px-4 py-2 text-sm font-medium text-[var(--color-ink-btn-text)] transition-colors hover:opacity-90"
                 >
                   <ImagePlus className="h-4 w-4" aria-hidden="true" />
                   <span>{t.addImages}</span>
@@ -585,7 +585,7 @@ export function SafahatiTool({ lang, onSendPdfToQuiz }: SafahatiToolProps) {
                                 style={{ transform: `rotate(${page.rotation}deg)` }}
                               />
                             ) : (
-                              <div className="flex h-full w-full items-center justify-center rounded border border-dashed border-[var(--color-line-strong)] bg-white text-[10px] text-[var(--color-ink-soft)]">
+                              <div className="flex h-full w-full items-center justify-center rounded border border-dashed border-[#cbd5e1] bg-[#f8fafc] text-[10px] font-medium text-[#475569]">
                                 A4
                               </div>
                             )}
@@ -776,7 +776,7 @@ export function SafahatiTool({ lang, onSendPdfToQuiz }: SafahatiToolProps) {
                   value={settings.fileName}
                   onChange={(e) => setSettings((prev) => ({ ...prev, fileName: e.target.value }))}
                   placeholder={t.pdfFileNamePlaceholder}
-                  className="w-full rounded-lg border border-[var(--color-line)] bg-[var(--color-subtle)]/40 px-3 py-2 text-sm text-[var(--color-ink)] focus:border-[var(--color-cobalt)] focus:bg-white focus:outline-none"
+                  className="w-full rounded-lg border border-[var(--color-line)] bg-[var(--color-subtle)]/40 px-3 py-2 text-sm text-[var(--color-ink)] focus:border-[var(--color-cobalt)] focus:bg-[var(--color-surface)] focus:outline-none"
                 />
               </div>
 
@@ -806,7 +806,7 @@ export function SafahatiTool({ lang, onSendPdfToQuiz }: SafahatiToolProps) {
                         onClick={() => handleSelectPreset(preset)}
                         className={`whitespace-nowrap rounded-md px-1.5 py-1.5 text-xs font-medium transition-colors ${
                           active
-                            ? 'bg-white text-[var(--color-ink)] shadow-xs'
+                            ? 'bg-[var(--color-surface)] text-[var(--color-ink)] shadow-xs'
                             : 'text-[var(--color-ink-muted)] hover:text-[var(--color-ink)]'
                         }`}
                       >

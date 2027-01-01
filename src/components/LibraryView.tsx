@@ -74,7 +74,7 @@ export function LibraryView({
         <button
           type="button"
           onClick={onStartNewQuiz}
-          className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg bg-[var(--color-cobalt)] px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-[var(--color-cobalt-hover)]"
+          className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg bg-[var(--color-cobalt-solid)] px-4 py-2 text-sm font-semibold text-[var(--color-cobalt-solid-text)] transition-colors hover:bg-[var(--color-cobalt-solid-hover)]"
         >
           <span>{t.newChapterQuiz}</span>
           <DirArrow className="h-4 w-4" aria-hidden="true" />
@@ -112,7 +112,7 @@ export function LibraryView({
               <button
                 type="button"
                 onClick={onStartNewQuiz}
-                className="inline-flex items-center gap-2 rounded-lg bg-[var(--color-cobalt)] px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[var(--color-cobalt-hover)]"
+                className="inline-flex items-center gap-2 rounded-lg bg-[var(--color-cobalt-solid)] px-5 py-2.5 text-sm font-semibold text-[var(--color-cobalt-solid-text)] transition-colors hover:bg-[var(--color-cobalt-solid-hover)]"
               >
                 <span>{t.startFirstQuiz}</span>
                 <DirArrow className="h-4 w-4" aria-hidden="true" />

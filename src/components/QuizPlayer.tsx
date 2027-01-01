@@ -360,11 +360,11 @@ export function QuizPlayer({
                     <span
                       className={`mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-md font-mono text-xs font-medium ${
                         showFeedback && isRightOption
-                          ? 'bg-[var(--color-correct)] text-white'
+                          ? 'bg-[var(--color-correct-solid)] text-white'
                           : showFeedback && isSelected && !isRightOption
-                          ? 'bg-[var(--color-incorrect)] text-white'
+                          ? 'bg-[var(--color-incorrect-solid)] text-white'
                           : isSelected
-                          ? 'bg-[var(--color-cobalt)] text-white'
+                          ? 'bg-[var(--color-cobalt-solid)] text-[var(--color-cobalt-solid-text)]'
                           : 'bg-[var(--color-subtle)] text-[var(--color-ink-muted)]'
                       }`}
                     >
@@ -434,11 +434,11 @@ export function QuizPlayer({
                       <span
                         className={`flex h-6 w-6 items-center justify-center rounded-md font-mono text-xs font-medium ${
                           showFeedback && isRight
-                            ? 'bg-[var(--color-correct)] text-white'
+                            ? 'bg-[var(--color-correct-solid)] text-white'
                             : showFeedback && isSelected && !isRight
-                            ? 'bg-[var(--color-incorrect)] text-white'
+                            ? 'bg-[var(--color-incorrect-solid)] text-white'
                             : isSelected
-                            ? 'bg-[var(--color-cobalt)] text-white'
+                            ? 'bg-[var(--color-cobalt-solid)] text-[var(--color-cobalt-solid-text)]'
                             : 'bg-[var(--color-subtle)] text-[var(--color-ink-muted)]'
                         }`}
                       >
@@ -479,7 +479,7 @@ export function QuizPlayer({
                 value={answer.shortAnswerText ?? ''}
                 onChange={(e) => handleShortTextChange(e.target.value)}
                 placeholder={t.shortPlaceholder}
-                className="w-full resize-y rounded-lg border border-[var(--color-line)] bg-[var(--color-subtle)]/40 p-3.5 text-[15px] leading-relaxed text-[var(--color-ink)] placeholder:text-[var(--color-ink-soft)] focus:border-[var(--color-cobalt)] focus:bg-white focus:outline-none disabled:opacity-80"
+                className="w-full resize-y rounded-lg border border-[var(--color-line)] bg-[var(--color-subtle)]/40 p-3.5 text-[15px] leading-relaxed text-[var(--color-ink)] placeholder:text-[var(--color-ink-soft)] focus:border-[var(--color-cobalt)] focus:bg-[var(--color-surface)] focus:outline-none disabled:opacity-80"
               />
               {gradeError && (
                 <p role="alert" className="mt-2 text-xs text-[var(--color-incorrect)]">
@@ -607,7 +607,7 @@ export function QuizPlayer({
                   type="button"
                   disabled={!canCheck || isGrading}
                   onClick={() => void handleCheckAnswer()}
-                  className="inline-flex items-center gap-2 whitespace-nowrap rounded-lg bg-[var(--color-cobalt)] px-5 py-2 text-sm font-semibold text-white transition-colors hover:bg-[var(--color-cobalt-hover)] disabled:cursor-not-allowed disabled:opacity-45"
+                  className="inline-flex items-center gap-2 whitespace-nowrap rounded-lg bg-[var(--color-cobalt-solid)] px-5 py-2 text-sm font-semibold text-[var(--color-cobalt-solid-text)] transition-colors hover:bg-[var(--color-cobalt-solid-hover)] disabled:cursor-not-allowed disabled:opacity-45"
                 >
                   {isGrading && <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />}
                   <span>{isGrading ? t.checking : t.checkAnswer}</span>
@@ -617,7 +617,7 @@ export function QuizPlayer({
               <button
                 type="button"
                 onClick={handleNextOrFinish}
-                className="inline-flex items-center gap-2 whitespace-nowrap rounded-lg bg-[var(--color-cobalt)] px-5 py-2 text-sm font-semibold text-white transition-colors hover:bg-[var(--color-cobalt-hover)]"
+                className="inline-flex items-center gap-2 whitespace-nowrap rounded-lg bg-[var(--color-cobalt-solid)] px-5 py-2 text-sm font-semibold text-[var(--color-cobalt-solid-text)] transition-colors hover:bg-[var(--color-cobalt-solid-hover)]"
               >
                 <span>{isLast ? t.finishQuiz : t.nextQuestion}</span>
                 <NextIcon className="h-4 w-4" aria-hidden="true" />

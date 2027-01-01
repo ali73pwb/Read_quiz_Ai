@@ -12,6 +12,7 @@ import type {
 import { getLocalizedSample } from './data/sampleChapters';
 import type { SampleChapter } from './data/sampleChapters';
 import { Header } from './components/Header';
+import type { AccentColor } from './components/Header';
 import { HomeStudio } from './components/HomeStudio';
 import { GeneratingOverlay } from './components/GeneratingOverlay';
 import { QuizPlayer } from './components/QuizPlayer';
@@ -22,6 +23,8 @@ import { deleteAttempt, loadSavedAttempts, saveAttempt } from './utils/storage';
 import { UI_COPY } from './utils/i18n';
 
 const LANG_STORAGE_KEY = 'chaptercheck_lang_v1';
+const THEME_STORAGE_KEY = 'chaptercheck_theme_v1';
+const ACCENT_STORAGE_KEY = 'chaptercheck_accent_v1';
 
 function readFileAsBase64(file: File): Promise<string> {
   return new Promise((resolve, reject) => {
@@ -47,6 +50,27 @@ export default function App() {
       return stored === 'en' ? 'en' : 'ar';
     } catch {
       return 'ar';
+    }
+  });
+  const [theme, setTheme] = useState<'light' | 'dark'>(() => {
+    try {
+      const stored = window.localStorage.getItem(THEME_STORAGE_KEY);
+      if (stored === 'dark' || stored === 'light') return stored;
+      if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+        return 'dark';
+      }
+      return 'light';
+    } catch {
+      return 'light';
+    }
+  });
+  const [accent, setAccent] = useState<AccentColor>(() => {
+    try {
+      const stored = window.localStorage.getItem(ACCENT_STORAGE_KEY);
+      if (stored === 'green' || stored === 'yellow') return stored;
+      return 'blue';
+    } catch {
+      return 'blue';
     }
   });
   const [view, setView] = useState<AppView>('home');
@@ -91,11 +115,37 @@ export default function App() {
   }, [lang]);
 
   useEffect(() => {
+    document.documentElement.dataset.theme = theme;
+    try {
+      window.localStorage.setItem(THEME_STORAGE_KEY, theme);
+    } catch {
+      // Ignore storage errors
+    }
+  }, [theme]);
+
+  useEffect(() => {
+    document.documentElement.dataset.accent = accent;
+    try {
+      window.localStorage.setItem(ACCENT_STORAGE_KEY, accent);
+    } catch {
+      // Ignore storage errors
+    }
+  }, [accent]);
+
+  useEffect(() => {
     setSavedAttempts(loadSavedAttempts());
   }, []);
 
   function handleToggleLanguage() {
     setLang((prev) => (prev === 'ar' ? 'en' : 'ar'));
+  }
+
+  function handleToggleTheme() {
+    setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'));
+  }
+
+  function handleCycleAccent() {
+    setAccent((prev) => (prev === 'blue' ? 'green' : prev === 'green' ? 'yellow' : 'blue'));
   }
 
   function startQuizSession(quiz: QuizSet) {
@@ -329,12 +379,16 @@ export default function App() {
     >
       <Header
         lang={lang}
+        theme={theme}
+        accent={accent}
         currentView={view}
         libraryCount={savedAttempts.length}
         onNavigate={handleNavigate}
         onJumpToSafahati={() => scrollToSection('safahati-section')}
         onJumpToHowItWorks={() => scrollToSection('how-it-works')}
         onToggleLanguage={handleToggleLanguage}
+        onToggleTheme={handleToggleTheme}
+        onCycleAccent={handleCycleAccent}
       />
 
       {isGenerating ? (

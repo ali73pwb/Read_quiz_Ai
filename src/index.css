@@ -13,15 +13,88 @@
   --color-ink: #141923;
   --color-ink-muted: #4b5567;
   --color-ink-soft: #667185;
+  --color-ink-btn: #141923;
+  --color-ink-btn-text: #ffffff;
   --color-cobalt: #1d4ed8;
   --color-cobalt-hover: #1e40af;
   --color-cobalt-tint: #edf2ff;
+  --color-cobalt-solid: #1d4ed8;
+  --color-cobalt-solid-hover: #1e40af;
+  --color-cobalt-solid-text: #ffffff;
   --color-correct: #047857;
+  --color-correct-solid: #047857;
   --color-correct-tint: #ecfdf5;
   --color-incorrect: #b91c1c;
+  --color-incorrect-solid: #b91c1c;
   --color-incorrect-tint: #fef2f2;
   --color-amber: #b45309;
   --color-amber-tint: #fffbeb;
+}
+
+html[data-theme="dark"] {
+  color-scheme: dark;
+  --color-paper: #0d1117;
+  --color-surface: #151b24;
+  --color-subtle: #1e2633;
+  --color-line: #293345;
+  --color-line-strong: #3b475c;
+  --color-ink: #eef2f7;
+  --color-ink-muted: #b4bfd0;
+  --color-ink-soft: #8e9bb0;
+  --color-ink-btn: #eef2f7;
+  --color-ink-btn-text: #0d1117;
+  --color-cobalt: #60a5fa;
+  --color-cobalt-hover: #93c5fd;
+  --color-cobalt-tint: #172542;
+  --color-cobalt-solid: #2563eb;
+  --color-cobalt-solid-hover: #1d4ed8;
+  --color-cobalt-solid-text: #ffffff;
+  --color-correct: #34d399;
+  --color-correct-solid: #059669;
+  --color-correct-tint: #0f2922;
+  --color-incorrect: #f87171;
+  --color-incorrect-solid: #dc2626;
+  --color-incorrect-tint: #2f171a;
+  --color-amber: #fbbf24;
+  --color-amber-tint: #2c210e;
+}
+
+/* Primary Accent: Green */
+html[data-accent="green"] {
+  --color-cobalt: #047857;
+  --color-cobalt-hover: #065f46;
+  --color-cobalt-tint: #ecfdf5;
+  --color-cobalt-solid: #047857;
+  --color-cobalt-solid-hover: #065f46;
+  --color-cobalt-solid-text: #ffffff;
+}
+
+html[data-theme="dark"][data-accent="green"] {
+  --color-cobalt: #34d399;
+  --color-cobalt-hover: #6ee7b7;
+  --color-cobalt-tint: #0d2b22;
+  --color-cobalt-solid: #059669;
+  --color-cobalt-solid-hover: #047857;
+  --color-cobalt-solid-text: #ffffff;
+}
+
+/* Primary Accent: Yellow (high-contrast amber-gold text in light mode, dark ink on solid yellow buttons) */
+html[data-accent="yellow"] {
+  --color-cobalt: #a16207;
+  --color-cobalt-hover: #854d0e;
+  --color-cobalt-tint: #fefce8;
+  --color-cobalt-solid: #facc15;
+  --color-cobalt-solid-hover: #eab308;
+  --color-cobalt-solid-text: #141923;
+}
+
+html[data-theme="dark"][data-accent="yellow"] {
+  --color-cobalt: #facc15;
+  --color-cobalt-hover: #fde047;
+  --color-cobalt-tint: #2e260c;
+  --color-cobalt-solid: #eab308;
+  --color-cobalt-solid-hover: #facc15;
+  --color-cobalt-solid-text: #141923;
 }
 
 html[dir="ltr"] {
@@ -39,6 +112,7 @@ html[dir="rtl"] {
     background-color: var(--color-paper);
     color: var(--color-ink);
     font-family: var(--font-sans);
+    transition: background-color 180ms ease, color 180ms ease;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
@@ -48,6 +122,7 @@ html[dir="rtl"] {
     min-height: 100vh;
     background-color: var(--color-paper);
     color: var(--color-ink);
+    transition: background-color 180ms ease, color 180ms ease;
   }
 
   h1,

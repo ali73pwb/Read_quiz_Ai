@@ -71,6 +71,12 @@ export const UI_COPY = {
     navLibrary: 'المكتبة',
     navHowItWorks: 'شلون يشتغل',
     langSwitch: 'English',
+    darkModeLabel: 'تفعيل الوضع الداكن',
+    lightModeLabel: 'تفعيل الوضع الفاتح',
+    accentCycleLabel: (current: 'blue' | 'green' | 'yellow', next: 'blue' | 'green' | 'yellow') => {
+      const names = { blue: 'الأزرق', green: 'الأخضر', yellow: 'الأصفر' };
+      return `لون الثيم: ${names[current]} — اضغط للتبديل إلى ${names[next]}`;
+    },
     headerUpload: 'رفع PDF',
     privacyNote: 'ملفاتك تبقى في متصفحك، وتنحذف بعد المعالجة',
 
@@ -264,6 +270,12 @@ export const UI_COPY = {
     navLibrary: 'Library',
     navHowItWorks: 'How It Works',
     langSwitch: 'عربي',
+    darkModeLabel: 'Switch to dark mode',
+    lightModeLabel: 'Switch to light mode',
+    accentCycleLabel: (current: 'blue' | 'green' | 'yellow', next: 'blue' | 'green' | 'yellow') => {
+      const names = { blue: 'Blue', green: 'Green', yellow: 'Yellow' };
+      return `Accent color: ${names[current]} — click for ${names[next]}`;
+    },
     headerUpload: 'Upload PDF',
     privacyNote: 'Your files stay in your browser and are deleted after processing',
 
