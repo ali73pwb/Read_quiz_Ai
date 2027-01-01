@@ -1,0 +1,6 @@
+{
+  "name": "ChapterCheck",
+  "description": "Upload a chapter PDF or paste text to generate grounded quiz questions, test recall with instant feedback, and review missed concepts.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
