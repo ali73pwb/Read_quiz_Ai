@@ -5,6 +5,7 @@ import {
   Loader2,
   Minus,
   RotateCcw,
+  Volume2,
   X,
 } from 'lucide-react';
 import type { AppLanguage, QuizAttempt, QuizQuestion } from '../types/quiz';
@@ -14,6 +15,7 @@ import {
   getMissedQuestions,
 } from '../utils/quizLogic';
 import { getDifficultyLabel, UI_COPY } from '../utils/i18n';
+import { VoiceAnswerBar } from './VoiceAnswerBar';
 
 interface ResultsViewProps {
   lang: AppLanguage;
@@ -39,6 +41,9 @@ export function ResultsView({
   const [deeperMap, setDeeperMap] = useState<Record<string, string>>({});
   const [loadingMap, setLoadingMap] = useState<Record<string, boolean>>({});
   const [errorMap, setErrorMap] = useState<Record<string, string>>({});
+  const [voiceOpenMap, setVoiceOpenMap] = useState<Record<string, boolean>>({});
+  const [voiceAutoMap, setVoiceAutoMap] = useState<Record<string, boolean>>({});
+  const defaultVoiceOpen = attempt.quiz.answerDisplayMode === 'voice';
 
   const { topicStats } = calculateQuizResults(attempt.quiz.questions, attempt.answers);
   const missedQuestions = getMissedQuestions(attempt.quiz.questions, attempt.answers);
@@ -371,37 +376,85 @@ export function ResultsView({
                     </blockquote>
                   )}
 
-                  <div className="mt-3.5">
-                    {deeperMap[q.id] ? (
-                      <div className="rounded-lg border border-[var(--color-cobalt)]/20 bg-[var(--color-cobalt-tint)]/60 p-3.5 text-sm leading-relaxed text-[var(--color-ink)]">
-                        <p className="mb-1 text-xs font-semibold text-[var(--color-cobalt)]">
-                          {t.deeperExplainTitle}
-                        </p>
-                        <p>{deeperMap[q.id]}</p>
-                      </div>
-                    ) : (
-                      <div className="flex flex-wrap items-center gap-3">
-                        <button
-                          type="button"
-                          disabled={Boolean(loadingMap[q.id])}
-                          onClick={() => void handleExplainDeeper(q)}
-                          className="inline-flex items-center gap-1.5 text-xs font-medium text-[var(--color-cobalt)] transition-colors hover:text-[var(--color-cobalt-hover)] disabled:opacity-60"
-                        >
-                          {loadingMap[q.id] && (
-                            <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
+                  {(() => {
+                    const isVoiceOpen =
+                      voiceOpenMap[q.id] !== undefined ? voiceOpenMap[q.id] : defaultVoiceOpen;
+                    const spokenText = [
+                      `${t.expectedAnswerLabel} ${formatCorrectAnswer(q)}`,
+                      q.explanation,
+                      deeperMap[q.id] ?? '',
+                    ]
+                      .filter(Boolean)
+                      .join('. ');
+
+                    return (
+                      <div className="mt-3.5 space-y-3">
+                        <div className="flex flex-wrap items-center gap-3">
+                          <button
+                            type="button"
+                            aria-pressed={isVoiceOpen}
+                            onClick={() => {
+                              const nextOpen = !isVoiceOpen;
+                              setVoiceOpenMap((prev) => ({ ...prev, [q.id]: nextOpen }));
+                              if (nextOpen) {
+                                setVoiceAutoMap((prev) => ({ ...prev, [q.id]: true }));
+                              }
+                            }}
+                            className={`inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1 text-xs font-medium transition-colors ${
+                              isVoiceOpen
+                                ? 'border-[var(--color-cobalt)] bg-[var(--color-cobalt-tint)] text-[var(--color-cobalt)]'
+                                : 'border-[var(--color-line)] bg-[var(--color-surface)] text-[var(--color-ink-muted)] hover:border-[var(--color-line-strong)] hover:text-[var(--color-ink)]'
+                            }`}
+                          >
+                            <Volume2 className="h-3.5 w-3.5" aria-hidden="true" />
+                            <span>
+                              {isVoiceOpen ? t.voiceHidePlayerBtn : t.voiceReadAnswerBtn}
+                            </span>
+                          </button>
+
+                          {!deeperMap[q.id] && (
+                            <button
+                              type="button"
+                              disabled={Boolean(loadingMap[q.id])}
+                              onClick={() => void handleExplainDeeper(q)}
+                              className="inline-flex items-center gap-1.5 text-xs font-medium text-[var(--color-cobalt)] transition-colors hover:text-[var(--color-cobalt-hover)] disabled:opacity-60"
+                            >
+                              {loadingMap[q.id] && (
+                                <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
+                              )}
+                              <span>
+                                {loadingMap[q.id] ? t.loadingExplain : t.explainFurther}
+                              </span>
+                            </button>
                           )}
-                          <span>
-                            {loadingMap[q.id] ? t.loadingExplain : t.explainFurther}
-                          </span>
-                        </button>
-                        {errorMap[q.id] && (
-                          <span className="text-xs text-[var(--color-incorrect)]">
-                            {errorMap[q.id]}
-                          </span>
+
+                          {errorMap[q.id] && (
+                            <span className="text-xs text-[var(--color-incorrect)]">
+                              {errorMap[q.id]}
+                            </span>
+                          )}
+                        </div>
+
+                        {isVoiceOpen && (
+                          <VoiceAnswerBar
+                            lang={lang}
+                            compact
+                            autoPlayOnMount={Boolean(voiceAutoMap[q.id])}
+                            text={spokenText}
+                          />
+                        )}
+
+                        {deeperMap[q.id] && (
+                          <div className="rounded-lg border border-[var(--color-cobalt)]/20 bg-[var(--color-cobalt-tint)]/60 p-3.5 text-sm leading-relaxed text-[var(--color-ink)]">
+                            <p className="mb-1 text-xs font-semibold text-[var(--color-cobalt)]">
+                              {t.deeperExplainTitle}
+                            </p>
+                            <p>{deeperMap[q.id]}</p>
+                          </div>
                         )}
                       </div>
-                    )}
-                  </div>
+                    );
+                  })()}
                 </article>
               );
             })

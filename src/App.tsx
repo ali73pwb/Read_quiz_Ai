@@ -25,6 +25,7 @@ import { UI_COPY } from './utils/i18n';
 const LANG_STORAGE_KEY = 'chaptercheck_lang_v1';
 const THEME_STORAGE_KEY = 'chaptercheck_theme_v1';
 const ACCENT_STORAGE_KEY = 'chaptercheck_accent_v1';
+const ANSWER_MODE_STORAGE_KEY = 'chaptercheck_answer_mode_v1';
 
 function readFileAsBase64(file: File): Promise<string> {
   return new Promise((resolve, reject) => {
@@ -79,11 +80,21 @@ export default function App() {
   const [chapterTitle, setChapterTitle] = useState('');
   const [magicReadyNotice, setMagicReadyNotice] = useState(false);
 
-  const [config, setConfig] = useState<QuizConfig>({
-    questionCount: 8,
-    difficulty: 'intermediate',
-    format: 'mixed',
-    studyMode: 'instant',
+  const [config, setConfig] = useState<QuizConfig>(() => {
+    let savedAnswerMode: 'text' | 'voice' = 'text';
+    try {
+      const stored = window.localStorage.getItem(ANSWER_MODE_STORAGE_KEY);
+      if (stored === 'voice' || stored === 'text') savedAnswerMode = stored;
+    } catch {
+      // Ignore storage errors
+    }
+    return {
+      questionCount: 8,
+      difficulty: 'intermediate',
+      format: 'mixed',
+      studyMode: 'instant',
+      answerDisplayMode: savedAnswerMode,
+    };
   });
   const [activeQuiz, setActiveQuiz] = useState<QuizSet | null>(null);
   const [answers, setAnswers] = useState<Record<string, UserAnswer>>({});
@@ -131,6 +142,14 @@ export default function App() {
       // Ignore storage errors
     }
   }, [accent]);
+
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(ANSWER_MODE_STORAGE_KEY, config.answerDisplayMode ?? 'text');
+    } catch {
+      // Ignore storage errors
+    }
+  }, [config.answerDisplayMode]);
 
   useEffect(() => {
     setSavedAttempts(loadSavedAttempts());
@@ -206,6 +225,7 @@ export default function App() {
       const quiz: QuizSet = {
         ...data,
         studyMode: config.studyMode,
+        answerDisplayMode: config.answerDisplayMode ?? 'text',
       };
       startQuizSession(quiz);
     } catch (err) {
@@ -256,6 +276,7 @@ export default function App() {
       const quiz: QuizSet = {
         ...data,
         studyMode: config.studyMode,
+        answerDisplayMode: config.answerDisplayMode ?? 'text',
       };
       startQuizSession(quiz);
     } catch (err) {
@@ -282,6 +303,7 @@ export default function App() {
     startQuizSession({
       ...localized.quiz,
       studyMode,
+      answerDisplayMode: config.answerDisplayMode ?? 'text',
     });
   }
 
@@ -342,6 +364,7 @@ export default function App() {
     startQuizSession({
       ...quiz,
       studyMode: config.studyMode,
+      answerDisplayMode: config.answerDisplayMode ?? 'text',
     });
   }
 
@@ -461,9 +484,25 @@ export default function App() {
       )}
 
       <footer className="border-t border-[var(--color-line)] bg-[var(--color-paper)]">
-        <div className="mx-auto flex max-w-[1180px] flex-col items-center justify-between gap-2 px-5 py-6 text-xs text-[var(--color-ink-soft)] sm:flex-row sm:px-8">
-          <span>{t.footerLeft}</span>
-          <span>{t.footerRight}</span>
+        <div className="mx-auto max-w-[1180px] px-5 py-6 sm:px-8">
+          <div className="flex flex-col items-center justify-between gap-2 text-xs text-[var(--color-ink-soft)] sm:flex-row">
+            <span>{t.footerLeft}</span>
+            <span>{t.footerRight}</span>
+          </div>
+          <div className="mt-4 flex flex-col gap-1.5 border-t border-[var(--color-line)]/70 pt-4 text-xs text-[var(--color-ink-muted)] sm:flex-row sm:items-center sm:justify-between sm:gap-4">
+            <p
+              dir="rtl"
+              className="w-full text-right font-medium sm:w-auto sm:whitespace-nowrap"
+            >
+              إنتاج الطالب علي سلام نوار حسين
+            </p>
+            <p
+              dir="ltr"
+              className="w-full text-left font-medium sm:w-auto sm:whitespace-nowrap"
+            >
+              Produced by student Ali Salam Nawar Hussein
+            </p>
+          </div>
         </div>
       </footer>
     </div>

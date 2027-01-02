@@ -8,6 +8,8 @@ export type QuestionType = 'multiple_choice' | 'true_false' | 'short_answer';
 
 export type StudyMode = 'instant' | 'exam';
 
+export type AnswerDisplayMode = 'text' | 'voice';
+
 export type AppView = 'home' | 'quiz' | 'results' | 'library';
 
 export interface QuizQuestion {
@@ -30,6 +32,7 @@ export interface QuizConfig {
   difficulty: Difficulty;
   format: QuestionFormat;
   studyMode: StudyMode;
+  answerDisplayMode?: AnswerDisplayMode;
 }
 
 export interface QuizSet {
@@ -41,6 +44,7 @@ export interface QuizSet {
   difficulty: Difficulty;
   format: QuestionFormat;
   studyMode: StudyMode;
+  answerDisplayMode?: AnswerDisplayMode;
   questions: QuizQuestion[];
   createdAt: string;
 }

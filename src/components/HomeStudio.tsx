@@ -546,6 +546,38 @@ export function HomeStudio({
                     </button>
                   </div>
                 </div>
+
+                <div>
+                  <span className="mb-1.5 block text-xs font-medium text-[var(--color-ink-muted)]">
+                    {t.answerDisplayLabel}
+                  </span>
+                  <div className="grid grid-cols-2 gap-1 rounded-lg bg-[var(--color-subtle)] p-1">
+                    <button
+                      type="button"
+                      aria-pressed={(config.answerDisplayMode ?? 'text') === 'text'}
+                      onClick={() => onConfigChange({ ...config, answerDisplayMode: 'text' })}
+                      className={`whitespace-nowrap rounded-md px-2.5 py-1.5 text-xs font-medium transition-colors ${
+                        (config.answerDisplayMode ?? 'text') === 'text'
+                          ? 'bg-[var(--color-surface)] text-[var(--color-ink)] shadow-xs'
+                          : 'text-[var(--color-ink-muted)] hover:text-[var(--color-ink)]'
+                      }`}
+                    >
+                      {t.answerDisplayText}
+                    </button>
+                    <button
+                      type="button"
+                      aria-pressed={config.answerDisplayMode === 'voice'}
+                      onClick={() => onConfigChange({ ...config, answerDisplayMode: 'voice' })}
+                      className={`whitespace-nowrap rounded-md px-2.5 py-1.5 text-xs font-medium transition-colors ${
+                        config.answerDisplayMode === 'voice'
+                          ? 'bg-[var(--color-surface)] text-[var(--color-ink)] shadow-xs'
+                          : 'text-[var(--color-ink-muted)] hover:text-[var(--color-ink)]'
+                      }`}
+                    >
+                      {t.answerDisplayVoice}
+                    </button>
+                  </div>
+                </div>
               </div>
 
               <button

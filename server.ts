@@ -19,6 +19,28 @@ const ai = new GoogleGenAI({
   httpOptions: { headers: { 'User-Agent': 'aistudio-build' } },
 });
 
+// Audio transcription requires v1beta (SDK 3.0+ defaults to v1).
+const audioAi = new GoogleGenAI({
+  apiKey: process.env.GEMINI_API_KEY,
+  apiVersion: 'v1beta',
+  httpOptions: { headers: { 'User-Agent': 'aistudio-build' } },
+});
+
+const MAX_AUDIO_BYTES = 8 * 1024 * 1024;
+const ALLOWED_AUDIO_MIME_TYPES = new Set([
+  'audio/webm',
+  'audio/mp4',
+  'audio/ogg',
+  'audio/wav',
+  'audio/x-wav',
+  'audio/mpeg',
+  'audio/mp3',
+  'audio/aac',
+  'audio/x-m4a',
+  'audio/m4a',
+  'audio/flac',
+]);
+
 function extractApiError(err: unknown): { status: number; message: string } {
   const raw = err instanceof Error ? err.message : String(err);
   const lower = raw.toLowerCase();
@@ -464,6 +486,61 @@ async function createServer() {
         return;
       }
       res.json({ explanation: text });
+    } catch (err) {
+      const { status, message } = extractApiError(err);
+      res.status(status).json({ error: message });
+    }
+  });
+
+  app.post('/api/transcribe-answer', async (req, res) => {
+    if (!process.env.GEMINI_API_KEY) {
+      res.status(403).json({
+        error: 'GEMINI_API_KEY is not configured. Please check Settings > Secrets.',
+      });
+      return;
+    }
+
+    const { audioBase64, mimeType, language } = req.body ?? {};
+    if (typeof audioBase64 !== 'string' || !audioBase64.trim()) {
+      res.status(400).json({ error: 'Audio recording data is required.' });
+      return;
+    }
+
+    const cleanedBase64 = audioBase64
+      .replace(/^data:audio\/[^;]+;base64,/i, '')
+      .replace(/\s+/g, '');
+    const estimatedBytes = Math.floor((cleanedBase64.length * 3) / 4);
+    if (estimatedBytes <= 0 || estimatedBytes > MAX_AUDIO_BYTES) {
+      res.status(400).json({ error: 'Audio recording must be non-empty and under 8 MB.' });
+      return;
+    }
+
+    const baseMime = String(mimeType ?? 'audio/webm')
+      .split(';')[0]
+      .trim()
+      .toLowerCase();
+    const safeMime = ALLOWED_AUDIO_MIME_TYPES.has(baseMime) ? baseMime : 'audio/webm';
+    const langHint = language === 'ar' ? 'Arabic (may include Iraqi or MSA dialect or English scientific terms)' : 'English';
+
+    try {
+      const interaction = await audioAi.interactions.create({
+        model: 'gemini-3.5-transcribe',
+        input: [
+          {
+            type: 'audio',
+            data: cleanedBase64,
+            mime_type: safeMime,
+          },
+          {
+            type: 'text',
+            text: `Transcribe this short spoken student quiz answer accurately. Expected language: ${langHint}. Return ONLY the spoken transcript text with no quotes, labels, or extra commentary. If no speech is audible, return an empty string.`,
+          },
+        ],
+        store: false,
+      });
+
+      const transcript = (interaction.output_text ?? '').trim();
+      res.json({ transcript });
     } catch (err) {
       const { status, message } = extractApiError(err);
       res.status(status).json({ error: message });

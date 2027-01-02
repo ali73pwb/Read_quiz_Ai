@@ -7,6 +7,7 @@ import {
   ChevronDown,
   ChevronUp,
   Loader2,
+  Volume2,
   X,
 } from 'lucide-react';
 import type {
@@ -22,6 +23,13 @@ import {
   scoreShortAnswerLocally,
 } from '../utils/quizLogic';
 import { getDifficultyLabel, getFormatLabel, UI_COPY } from '../utils/i18n';
+import {
+  matchBooleanBySpeech,
+  matchOptionBySpeech,
+  mergeTranscriptText,
+} from '../utils/voiceInputLogic';
+import { VoiceAnswerBar } from './VoiceAnswerBar';
+import { VoiceAnswerRecorder } from './VoiceAnswerRecorder';
 
 interface QuizPlayerProps {
   lang: AppLanguage;
@@ -53,6 +61,10 @@ export function QuizPlayer({
   const [isGrading, setIsGrading] = useState(false);
   const [gradeError, setGradeError] = useState<string | null>(null);
   const [showSource, setShowSource] = useState(false);
+  const [voiceOpen, setVoiceOpen] = useState(quiz.answerDisplayMode === 'voice');
+  const [autoPlayVoice, setAutoPlayVoice] = useState(false);
+  const [voiceHeardText, setVoiceHeardText] = useState<string | null>(null);
+  const [voiceNoMatch, setVoiceNoMatch] = useState(false);
 
   const total = quiz.questions.length;
   const question: QuizQuestion = quiz.questions[currentIndex];
@@ -72,7 +84,11 @@ export function QuizPlayer({
   useEffect(() => {
     setGradeError(null);
     setShowSource(false);
-  }, [currentIndex]);
+    setVoiceOpen(quiz.answerDisplayMode === 'voice');
+    setAutoPlayVoice(false);
+    setVoiceHeardText(null);
+    setVoiceNoMatch(false);
+  }, [currentIndex, quiz.answerDisplayMode]);
 
   function handleSelectOption(optionIdx: number) {
     if (showFeedback) return;
@@ -104,6 +120,37 @@ export function QuizPlayer({
       isChecked: false,
       shortAnswerGrade: undefined,
     });
+  }
+
+  function handleVoiceTranscript(transcript: string) {
+    if (showFeedback) return;
+    setVoiceHeardText(transcript);
+    setVoiceNoMatch(false);
+
+    if (question.type === 'short_answer') {
+      const merged = mergeTranscriptText(answer.shortAnswerText ?? '', transcript);
+      handleShortTextChange(merged);
+      return;
+    }
+
+    if (question.type === 'multiple_choice') {
+      const idx = matchOptionBySpeech(transcript, question.options ?? [], lang);
+      if (idx !== null) {
+        handleSelectOption(idx);
+      } else {
+        setVoiceNoMatch(true);
+      }
+      return;
+    }
+
+    if (question.type === 'true_false') {
+      const val = matchBooleanBySpeech(transcript);
+      if (val !== null) {
+        handleSelectBoolean(val);
+      } else {
+        setVoiceNoMatch(true);
+      }
+    }
   }
 
   function handleToggleBookmark() {
@@ -324,7 +371,8 @@ export function QuizPlayer({
 
         <div className="mt-5">
           {question.type === 'multiple_choice' && (
-            <div className="space-y-2" role="radiogroup" aria-label={t.formatLabel}>
+            <>
+              <div className="space-y-2" role="radiogroup" aria-label={t.formatLabel}>
               {(question.options ?? []).map((opt, idx) => {
                 const isSelected = answer.selectedOptionIndex === idx;
                 const isRightOption = idx === question.correctAnswerIndex;
@@ -391,10 +439,36 @@ export function QuizPlayer({
                 );
               })}
             </div>
+            {!showFeedback && (
+              <div className="mt-3 border-t border-[var(--color-line)]/70 pt-3">
+                <VoiceAnswerRecorder
+                  key={`${question.id}-mc-rec`}
+                  lang={lang}
+                  compact
+                  hint={t.voiceAnswerChoiceHint}
+                  onTranscript={(transcript) => handleVoiceTranscript(transcript)}
+                />
+                {voiceHeardText && (
+                  <p className="mt-1.5 text-xs text-[var(--color-ink-muted)]">
+                    <span className="font-semibold text-[var(--color-ink)]">
+                      {t.voiceHeardPrefix}{' '}
+                    </span>
+                    “{voiceHeardText}”
+                    {voiceNoMatch && (
+                      <span className="ms-1.5 text-[var(--color-amber)]">
+                        — {t.voiceNoMatchHint}
+                      </span>
+                    )}
+                  </p>
+                )}
+              </div>
+            )}
+            </>
           )}
 
           {question.type === 'true_false' && (
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2" role="radiogroup">
+            <>
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2" role="radiogroup">
               {[
                 { label: t.trueLabel, value: true, hint: 'T' },
                 { label: t.falseLabel, value: false, hint: 'F' },
@@ -462,32 +536,67 @@ export function QuizPlayer({
                 );
               })}
             </div>
+            {!showFeedback && (
+              <div className="mt-3 border-t border-[var(--color-line)]/70 pt-3">
+                <VoiceAnswerRecorder
+                  key={`${question.id}-tf-rec`}
+                  lang={lang}
+                  compact
+                  hint={t.voiceAnswerBoolHint}
+                  onTranscript={(transcript) => handleVoiceTranscript(transcript)}
+                />
+                {voiceHeardText && (
+                  <p className="mt-1.5 text-xs text-[var(--color-ink-muted)]">
+                    <span className="font-semibold text-[var(--color-ink)]">
+                      {t.voiceHeardPrefix}{' '}
+                    </span>
+                    “{voiceHeardText}”
+                    {voiceNoMatch && (
+                      <span className="ms-1.5 text-[var(--color-amber)]">
+                        — {t.voiceNoMatchHint}
+                      </span>
+                    )}
+                  </p>
+                )}
+              </div>
+            )}
+            </>
           )}
 
           {question.type === 'short_answer' && (
-            <div>
-              <label
-                htmlFor="short-answer-input"
-                className="mb-2 block text-xs font-medium text-[var(--color-ink-muted)]"
-              >
-                {t.yourResponse}
-              </label>
-              <textarea
-                id="short-answer-input"
-                rows={4}
-                disabled={showFeedback}
-                value={answer.shortAnswerText ?? ''}
-                onChange={(e) => handleShortTextChange(e.target.value)}
-                placeholder={t.shortPlaceholder}
-                className="w-full resize-y rounded-lg border border-[var(--color-line)] bg-[var(--color-subtle)]/40 p-3.5 text-[15px] leading-relaxed text-[var(--color-ink)] placeholder:text-[var(--color-ink-soft)] focus:border-[var(--color-cobalt)] focus:bg-[var(--color-surface)] focus:outline-none disabled:opacity-80"
-              />
+            <div className="space-y-3">
+              {!showFeedback && (
+                <VoiceAnswerRecorder
+                  key={`${question.id}-sa-rec`}
+                  lang={lang}
+                  hint={t.voiceAnswerShortHint}
+                  onTranscript={(transcript) => handleVoiceTranscript(transcript)}
+                />
+              )}
+              <div>
+                <label
+                  htmlFor="short-answer-input"
+                  className="mb-2 block text-xs font-medium text-[var(--color-ink-muted)]"
+                >
+                  {t.yourResponse}
+                </label>
+                <textarea
+                  id="short-answer-input"
+                  rows={4}
+                  disabled={showFeedback}
+                  value={answer.shortAnswerText ?? ''}
+                  onChange={(e) => handleShortTextChange(e.target.value)}
+                  placeholder={t.shortPlaceholder}
+                  className="w-full resize-y rounded-lg border border-[var(--color-line)] bg-[var(--color-subtle)]/40 p-3.5 text-[15px] leading-relaxed text-[var(--color-ink)] placeholder:text-[var(--color-ink-soft)] focus:border-[var(--color-cobalt)] focus:bg-[var(--color-surface)] focus:outline-none disabled:opacity-80"
+                />
+              </div>
               {gradeError && (
-                <p role="alert" className="mt-2 text-xs text-[var(--color-incorrect)]">
+                <p role="alert" className="text-xs text-[var(--color-incorrect)]">
                   {gradeError}
                 </p>
               )}
               {!isInstant && (
-                <p className="mt-2 text-xs text-[var(--color-ink-soft)]">
+                <p className="text-xs text-[var(--color-ink-soft)]">
                   {t.examShortNote}
                 </p>
               )}
@@ -521,12 +630,54 @@ export function QuizPlayer({
                   </>
                 )}
               </p>
-              {question.type === 'short_answer' && answer.shortAnswerGrade && (
-                <span className="font-mono text-xs font-medium tabular-nums text-[var(--color-ink-muted)]">
-                  {t.scoreLabel} {answer.shortAnswerGrade.score}%
-                </span>
-              )}
+              <div className="flex items-center gap-2">
+                {question.type === 'short_answer' && answer.shortAnswerGrade && (
+                  <span className="font-mono text-xs font-medium tabular-nums text-[var(--color-ink-muted)]">
+                    {t.scoreLabel} {answer.shortAnswerGrade.score}%
+                  </span>
+                )}
+                <button
+                  type="button"
+                  aria-pressed={voiceOpen}
+                  onClick={() => {
+                    if (!voiceOpen) {
+                      setAutoPlayVoice(true);
+                      setVoiceOpen(true);
+                    } else {
+                      setAutoPlayVoice(false);
+                      setVoiceOpen(false);
+                    }
+                  }}
+                  className={`inline-flex items-center gap-1 whitespace-nowrap rounded-md border px-2 py-1 text-[11px] font-medium transition-colors ${
+                    voiceOpen
+                      ? 'border-[var(--color-cobalt)] bg-[var(--color-cobalt-tint)] text-[var(--color-cobalt)]'
+                      : 'border-[var(--color-line)] bg-[var(--color-surface)] text-[var(--color-ink-muted)] hover:border-[var(--color-line-strong)] hover:text-[var(--color-ink)]'
+                  }`}
+                >
+                  <Volume2 className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>{voiceOpen ? t.voiceHidePlayerBtn : t.voiceReadAnswerBtn}</span>
+                </button>
+              </div>
             </div>
+
+            {voiceOpen && (
+              <div className="mt-3">
+                <VoiceAnswerBar
+                  key={`${question.id}-voice`}
+                  lang={lang}
+                  compact
+                  autoPlayOnMount={autoPlayVoice}
+                  text={[
+                    question.type === 'short_answer' && question.referenceAnswer
+                      ? `${t.modelAnswer} ${question.referenceAnswer}`
+                      : '',
+                    question.explanation,
+                  ]
+                    .filter(Boolean)
+                    .join(' — ')}
+                />
+              </div>
+            )}
 
             {question.type === 'short_answer' && answer.shortAnswerGrade && (
               <div className="mt-2 space-y-2 text-sm text-[var(--color-ink)]">
